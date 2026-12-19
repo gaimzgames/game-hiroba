@@ -4,43 +4,79 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ゲーム広場</title>
-<meta name="description" content="ブラウザですぐ遊べるゲーム集">
+<meta name="description" content="ブラウザですぐ遊べるゲーム集。キーワードでゲームを探せます。">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:#fafaf9;color:#1c1917;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
-  header{padding:48px 0 32px}
-  header h1{margin:0;font-size:28px;font-weight:700;letter-spacing:.02em}
-  header p{margin:6px 0 0;color:#78716c;font-size:15px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px 24px;padding-bottom:64px;align-items:start}
-  .card{display:block;background:none;border:0;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
-  .card img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:12px;background:#e7e5e4;transition:transform .2s}
-  .card:hover img,.card:focus-visible img{transform:translateY(-3px)}
-  .card:focus-visible{outline:none}
-  .card:focus-visible img{box-shadow:0 0 0 3px #1c1917}
-  .meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:12px}
-  .meta h2{margin:0;font-size:17px;font-weight:700}
-  .meta span{font-size:12px;color:#78716c;white-space:nowrap}
-  .card p{margin:4px 0 0;font-size:14px;color:#57534e;line-height:1.6}
-  footer{border-top:1px solid #e7e5e4;padding:24px 0 40px;color:#a8a29e;font-size:13px}
+  body{margin:0;background:#fff;color:#222;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+  a{color:#1a5fb4;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .top{background:#f2f2f2;border-bottom:1px solid #e2e2e2}
+  .top .in{max-width:900px;margin:0 auto;padding:10px 20px;font-size:22px;font-weight:700}
+  .top a{color:#222}
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px}
+  h1{text-align:center;font-weight:300;font-size:30px;margin:36px 0 20px;color:#333}
+  h1 b{font-weight:700}
+  form{display:flex;border:1px solid #bbb;border-radius:4px;overflow:hidden;margin-bottom:28px}
+  form:focus-within{border-color:#1a5fb4;box-shadow:0 0 0 2px rgba(26,95,180,.15)}
+  input{flex:1;border:0;padding:11px 12px;font-size:16px;outline:none;font-family:inherit}
+  form button{border:0;border-left:1px solid #ddd;background:#f6f6f6;padding:0 16px;cursor:pointer;font-size:15px;font-family:inherit}
+  form button:hover{background:#ececec}
+  .cols{display:grid;grid-template-columns:1fr 220px;gap:20px;align-items:start;padding-bottom:48px}
+  @media(max-width:700px){.cols{grid-template-columns:1fr}.side{order:-1}}
+  .box{background:#f7f7f7;border:1px solid #e4e4e4;border-radius:4px;padding:14px 18px}
+  .box h2{margin:0 0 10px;font-size:19px;font-weight:400;color:#1a5fb4}
+  .count{font-size:13px;color:#777;margin:0 0 12px}
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+  .g{display:block;background:#fff;border:1px solid #e1e1e1;border-radius:4px;overflow:hidden;color:inherit}
+  .g:hover{text-decoration:none;border-color:#1a5fb4}
+  .g img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover}
+  .g div{padding:8px 10px 10px}
+  .g b{display:block;color:#1a5fb4;font-size:15px}
+  .g:hover b{text-decoration:underline}
+  .g span{display:block;font-size:12px;color:#666;margin-top:2px;line-height:1.5}
+  .none{color:#777;font-size:14px;margin:8px 0}
+  .side ul{list-style:disc;margin:0;padding-left:20px;line-height:1.9;font-size:14px}
+  .side .box+.box{margin-top:16px}
+  footer{border-top:1px solid #e2e2e2;background:#f2f2f2;color:#888;font-size:12px;text-align:center;padding:16px}
   #player{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:10}
   #player.open{display:flex}
-  .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0c0a09;color:#fafaf9}
-  .bar h3{margin:0;flex:1;font-size:15px;font-weight:600}
-  .bar button{background:#292524;color:#fafaf9;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
-  .bar button:hover{background:#44403c}
+  .bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#f2f2f2;border-bottom:1px solid #ddd}
+  .bar h3{margin:0;flex:1;font-size:15px}
+  .bar button{background:#fff;border:1px solid #bbb;border-radius:4px;padding:6px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+  .bar button:hover{background:#eee}
   iframe{flex:1;border:0;width:100%}
 </style>
 </head>
 <body>
+<div class="top"><div class="in"><a href="./">ゲーム広場</a></div></div>
+
 <div class="wrap">
-  <header>
-    <h1>ゲーム広場</h1>
-    <p>ブラウザですぐ遊べるゲーム集</p>
-  </header>
-  <main class="grid" id="list"></main>
-  <footer>ゲーム広場</footer>
+  <h1>ゲーム広場 – <b>すぐ遊べる</b></h1>
+  <form id="f" role="search">
+    <input id="q" type="search" placeholder="キーワードでゲームをさがす（例：パズル、3D、へび）" autocomplete="off" aria-label="ゲームをさがす">
+    <button type="submit">検索</button>
+  </form>
+
+  <div class="cols">
+    <section class="box">
+      <h2 id="head">すべてのゲーム</h2>
+      <p class="count" id="count"></p>
+      <div class="list" id="list"></div>
+    </section>
+    <aside class="side">
+      <div class="box">
+        <h2>ジャンル</h2>
+        <ul id="tags"></ul>
+      </div>
+      <div class="box">
+        <h2>ゲーム一覧</h2>
+        <ul id="names"></ul>
+      </div>
+    </aside>
+  </div>
 </div>
+
+<footer>ゲーム広場</footer>
 
 <div id="player" role="dialog" aria-modal="true">
   <div class="bar">
@@ -55,15 +91,31 @@
 let games=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ひらがな・カタカナ、全角・半角、大文字・小文字を区別しない
+const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const tagsOf=g=>g.tag.split('・');
 
-function render(){
-  $('list').innerHTML=games.map(g=>`
-    <button class="card" data-id="${esc(g.id)}">
-      <img src="${esc(g.thumb)}" alt="" loading="lazy">
-      <div class="meta"><h2>${esc(g.title)}</h2><span>${esc(g.tag)}</span></div>
-      <p>${esc(g.desc)}</p>
-    </button>`).join('');
+function search(text){
+  const words=norm(text).split(/\s+/).filter(Boolean);
+  const hit=games.filter(g=>{
+    const hay=norm([g.title,g.tag,g.desc,...(g.keywords||[])].join(' '));
+    return words.every(w=>hay.includes(w));
+  });
+  $('head').textContent=words.length?`「${text.trim()}」の検索結果`:'すべてのゲーム';
+  $('count').textContent=`${hit.length}件`;
+  $('list').innerHTML=hit.length?hit.map(g=>`
+    <a class="g" href="#${esc(g.id)}" data-id="${esc(g.id)}">
+      <img src="${esc(g.thumb)}" alt="">
+      <div><b>${esc(g.title)}</b><span>${esc(g.desc)}</span></div>
+    </a>`).join(''):'<p class="none">見つかりませんでした。別のキーワードでさがしてみてください。</p>';
 }
+
+function renderSide(){
+  const tags=[...new Set(games.flatMap(tagsOf))];
+  $('tags').innerHTML=tags.map(t=>`<li><a href="#" data-tag="${esc(t)}">${esc(t)}</a></li>`).join('');
+  $('names').innerHTML=games.map(g=>`<li><a href="#${esc(g.id)}" data-id="${esc(g.id)}">${esc(g.title)}</a></li>`).join('');
+}
+
 function open(id){
   const g=games.find(x=>x.id===id); if(!g) return;
   $('ptitle').textContent=g.title;
@@ -74,14 +126,27 @@ function open(id){
 }
 function close(){
   $('player').classList.remove('open'); $('frame').src='about:blank';
-  history.replaceState(null,'',location.pathname);
+  history.replaceState(null,'',location.pathname+location.search);
 }
-$('list').addEventListener('click',e=>{const c=e.target.closest('.card'); if(c) open(c.dataset.id)});
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-id],[data-tag]'); if(!a) return;
+  e.preventDefault();
+  if(a.dataset.id) open(a.dataset.id);
+  else{ $('q').value=a.dataset.tag; search(a.dataset.tag); }
+});
+$('f').addEventListener('submit',e=>{e.preventDefault();search($('q').value)});
+$('q').addEventListener('input',e=>search(e.target.value));
 $('close').onclick=close;
 $('full').onclick=()=>$('frame').requestFullscreen?.();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('player').classList.contains('open')&&!document.fullscreenElement) close()});
 
-fetch('games.json?'+Date.now()).then(r=>r.json()).then(d=>{games=d;render();if(location.hash)open(location.hash.slice(1))});
+fetch('games.json?'+Date.now()).then(r=>r.json()).then(d=>{
+  games=d; renderSide();
+  const q=new URLSearchParams(location.search).get('q')||'';
+  $('q').value=q; search(q);
+  if(location.hash) open(location.hash.slice(1));
+});
 </script>
 </body>
 </html>

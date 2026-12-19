@@ -5,7 +5,18 @@
     "file": "games/inazuma/index.html",
     "thumb": "thumbs/inazuma.svg",
     "tag": "3D・ランゲーム",
-    "desc": "ホバーボードで街をかけぬけて、お客さんに荷物を投げて届けよう。"
+    "desc": "ホバーボードで街をかけぬけて、お客さんに荷物を投げて届けよう。",
+    "keywords": [
+      "3D",
+      "ランゲーム",
+      "配達",
+      "ホバーボード",
+      "走る",
+      "街",
+      "アクション",
+      "いなずま",
+      "inazuma"
+    ]
   },
   {
     "id": "block",
@@ -13,7 +24,16 @@
     "file": "games/block.html",
     "thumb": "thumbs/block.svg",
     "tag": "アクション",
-    "desc": "ボールを打ち返してブロックを全部こわそう。"
+    "desc": "ボールを打ち返してブロックを全部こわそう。",
+    "keywords": [
+      "ブロック",
+      "ボール",
+      "レトロ",
+      "アクション",
+      "かんたん",
+      "breakout",
+      "block"
+    ]
   },
   {
     "id": "snake",
@@ -21,14 +41,15 @@
     "file": "games/snake.html",
     "thumb": "thumbs/snake.svg",
     "tag": "パズル",
-    "desc": "エサを食べてどんどん長くなろう。"
-  },
-  {
-    "id": "mogura",
-    "title": "もぐらたたき",
-    "file": "games/mogura.html",
-    "thumb": "thumbs/mogura.svg",
-    "tag": "反射神経",
-    "desc": "30秒で何匹たたけるかな？"
+    "desc": "エサを食べてどんどん長くなろう。",
+    "keywords": [
+      "へび",
+      "ヘビ",
+      "蛇",
+      "パズル",
+      "レトロ",
+      "かんたん",
+      "snake"
+    ]
   }
 ]
