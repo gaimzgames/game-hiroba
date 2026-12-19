@@ -1,29 +1,34 @@
 [
   {
+    "id": "inazuma",
+    "title": "イナズマ便",
+    "file": "games/inazuma/index.html",
+    "thumb": "thumbs/inazuma.svg",
+    "tag": "3D・ランゲーム",
+    "desc": "ホバーボードで街をかけぬけて、お客さんに荷物を投げて届けよう。"
+  },
+  {
     "id": "block",
     "title": "ブロックくずし",
-    "author": "龍聖",
     "file": "games/block.html",
-    "emoji": "🧱",
-    "color": "#ff7a59",
-    "desc": "ボールを打ち返してブロックを全部こわそう！マウスか矢印キーで操作。"
+    "thumb": "thumbs/block.svg",
+    "tag": "アクション",
+    "desc": "ボールを打ち返してブロックを全部こわそう。"
   },
   {
     "id": "snake",
     "title": "へびゲーム",
-    "author": "龍聖",
     "file": "games/snake.html",
-    "emoji": "🐍",
-    "color": "#38c172",
-    "desc": "エサを食べてどんどん長くなろう。壁と自分にぶつかったらおしまい。"
+    "thumb": "thumbs/snake.svg",
+    "tag": "パズル",
+    "desc": "エサを食べてどんどん長くなろう。"
   },
   {
     "id": "mogura",
     "title": "もぐらたたき",
-    "author": "龍聖",
     "file": "games/mogura.html",
-    "emoji": "🔨",
-    "color": "#9b6bff",
-    "desc": "30秒で何匹たたけるかな？ハイスコアに挑戦しよう！"
+    "thumb": "thumbs/mogura.svg",
+    "tag": "反射神経",
+    "desc": "30秒で何匹たたけるかな？"
   }
 ]
