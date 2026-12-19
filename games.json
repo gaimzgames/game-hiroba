@@ -1,0 +1,29 @@
+[
+  {
+    "id": "block",
+    "title": "ブロックくずし",
+    "author": "龍聖",
+    "file": "games/block.html",
+    "emoji": "🧱",
+    "color": "#ff7a59",
+    "desc": "ボールを打ち返してブロックを全部こわそう！マウスか矢印キーで操作。"
+  },
+  {
+    "id": "snake",
+    "title": "へびゲーム",
+    "author": "龍聖",
+    "file": "games/snake.html",
+    "emoji": "🐍",
+    "color": "#38c172",
+    "desc": "エサを食べてどんどん長くなろう。壁と自分にぶつかったらおしまい。"
+  },
+  {
+    "id": "mogura",
+    "title": "もぐらたたき",
+    "author": "龍聖",
+    "file": "games/mogura.html",
+    "emoji": "🔨",
+    "color": "#9b6bff",
+    "desc": "30秒で何匹たたけるかな？ハイスコアに挑戦しよう！"
+  }
+]
