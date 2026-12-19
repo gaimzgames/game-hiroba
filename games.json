@@ -3,7 +3,7 @@
     "id": "inazuma",
     "title": "イナズマ便",
     "file": "games/inazuma/index.html",
-    "thumb": "thumbs/inazuma.svg",
+    "thumb": "thumbs/inazuma.jpg",
     "tag": "3D・ランゲーム",
     "desc": "ホバーボードで街をかけぬけて、お客さんに荷物を投げて届けよう。",
     "keywords": [
@@ -22,7 +22,7 @@
     "id": "block",
     "title": "ブロックくずし",
     "file": "games/block.html",
-    "thumb": "thumbs/block.svg",
+    "thumb": "thumbs/block.jpg",
     "tag": "アクション",
     "desc": "ボールを打ち返してブロックを全部こわそう。",
     "keywords": [
@@ -39,7 +39,7 @@
     "id": "snake",
     "title": "へびゲーム",
     "file": "games/snake.html",
-    "thumb": "thumbs/snake.svg",
+    "thumb": "thumbs/snake.jpg",
     "tag": "パズル",
     "desc": "エサを食べてどんどん長くなろう。",
     "keywords": [
