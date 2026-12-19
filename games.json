@@ -1,5 +1,27 @@
 [
   {
+    "id": "ukishima",
+    "title": "浮島デュエル",
+    "file": "games/ukishima/index.html",
+    "thumb": "thumbs/ukishima.jpg",
+    "tag": "3D・シューティング",
+    "desc": "空に浮かぶ島で、建築しながら撃ち合う3D対戦。部屋を作って友だちとオンライン対戦もできる。",
+    "keywords": [
+      "3D",
+      "シューティング",
+      "銃",
+      "建築",
+      "対戦",
+      "オンライン",
+      "FPS",
+      "TPS",
+      "うきしま",
+      "ukishima",
+      "バトル",
+      "アクション"
+    ]
+  },
+  {
     "id": "inazuma",
     "title": "イナズマ便",
     "file": "games/inazuma/index.html",
