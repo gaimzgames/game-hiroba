@@ -33,7 +33,7 @@ $('stage').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 700);
-scene.fog = new THREE.Fog(0xffffff, 75, 270);
+scene.fog = new THREE.Fog(0xffffff, 95, 345);
 
 let quality = store.get('iz_q', 'high');
 let composer, bloom;
@@ -315,11 +315,11 @@ sky.renderOrder = -2;
 scene.add(sky);
 
 // ================================================================ static ground: road, sidewalks
-const ENV_SPAN = 338, ENV_FRONT = 26;
+const ENV_SPAN = 390, ENV_FRONT = 26;
 let road, walkL, walkR, skyline;
 const lampMats = [], winMats = [], signMats = [], glowMats = [];
 function buildGround() {
-  const L = 440;
+  const L = 520;
   const rg = new THREE.PlaneGeometry(12, L, 1, 170).rotateX(-Math.PI / 2).translate(0, 0, 30 - L / 2);
   T.road.repeat.set(1, L / 16);
   road = new THREE.Mesh(rg, M({ map: T.road, roughness: 0.9 }));
@@ -644,7 +644,7 @@ function updateRain(dt) {
 // ================================================================ entities (traffic, obstacles, pickups, customers)
 const LANES = [-4.5, -1.5, 1.5, 4.5];
 const XMAX = 5.25;
-const SPAWN = 235;
+const SPAWN = 330;
 const ents = [];
 const pools = {};
 function pooled(key, make) { const p = pools[key] || (pools[key] = []); return p.length ? p.pop() : make(); }
@@ -954,8 +954,41 @@ function carKind(diff) {
   if (r < 0.62) return 'van';
   return 'sedan';
 }
+// ---------- 渋滞ゾーン: past ¥100,000 the street fills up with cars
+let jam = 0;
+const JAM_AT = [100000, 200000, 300000];
+function checkJam() {
+  const lv = JAM_AT.filter((v) => score >= v).length;
+  if (lv <= jam) return;
+  jam = lv;
+  const t = ['渋滞ゾーン突入！', '大渋滞！', '超・大渋滞！！'][lv - 1];
+  pop(t, 'c big', innerWidth / 2, innerHeight * 0.34, lv === 1 ? '車がめちゃくちゃ増えるぞ！' : '車がさらに増えた！');
+  shake = Math.max(shake, 0.4);
+  Snd.jam();
+  $('vig').className = 'hurt';
+  setTimeout(() => { if ($('vig').className === 'hurt') $('vig').className = ''; }, 500);
+}
+function spawnJamRow(diff) {
+  // three lanes full of cars, one lane open; a second wave follows with the gap one lane over
+  const open = Math.floor(rand(0, 4));
+  for (let l = 0; l < 4; l++) if (l !== open) spawnCar(l, carKind(diff), rand(0.6, 0.72), rand(0, 5));
+  spawnBolts([0, 1, 2, 3].map((i) => [LANES[open], 0.9, -4 + i * 2.6]));
+  if (Math.random() < 0.45 + jam * 0.15) {
+    const open2 = open === 0 ? 1 : open === 3 ? 2 : open + (Math.random() < 0.5 ? -1 : 1);
+    const gap = speed * (0.95 - jam * 0.08); // time to slide one lane over
+    for (let l = 0; l < 4; l++) if (l !== open2) spawnCar(l, carKind(diff), rand(0.6, 0.72), gap + rand(0, 4));
+    spawnBolts([0, 1, 2].map((i) => [LANES[open2], 0.9, gap - 2 + i * 2.6]));
+    return gap;
+  }
+  return 0;
+}
 function spawnRow() {
   const diff = clamp(dist / 3500, 0, 1);
+  if (jam > 0 && Math.random() < 0.55 + jam * 0.12) {
+    const extra = spawnJamRow(diff);
+    nextRow = dist + extra + speed * (lerp(0.75, 0.6, (jam - 1) / 2) + rand(0, 0.2));
+    return;
+  }
   const w = [
     ['traffic', 5],
     ['barrier', dist > 250 ? 1.6 + diff : 0],
@@ -1316,8 +1349,9 @@ function interact(e) {
 function updatePlayer(dt) {
   let s = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   if (state !== 'play') s = 0;
-  const tv = s * (P.ground ? 14 : 10.5);
-  P.vx = damp(P.vx, tv, P.ground ? 11 : 6, dt);
+  const lat = 1 + Math.max(0, speed - 40) * 0.011; // dodge faster sideways at high speed
+  const tv = s * (P.ground ? 14 : 10.5) * lat;
+  P.vx = damp(P.vx, tv, (P.ground ? 11 : 6) * lat, dt);
   P.x += P.vx * dt;
   if (P.x > XMAX) { P.x = XMAX; P.vx = 0; }
   if (P.x < -XMAX) { P.x = -XMAX; P.vx = 0; }
@@ -1486,7 +1520,7 @@ const hud = { score: '', dist: '', bat: -1, fev: -1, combo: -1 };
 function updateHud() {
   const s = yen(score);
   if (s !== hud.score) $('score').textContent = hud.score = s;
-  const d = Math.floor(dist) + ' m';
+  const d = Math.floor(dist) + ' m ・ 時速 ' + Math.round(speed * 3.6) + ' km' + (jam ? ' ・ ' + ['', '渋滞', '大渋滞', '超・大渋滞'][jam] + 'ゾーン' : '');
   if (d !== hud.dist) $('dist').textContent = hud.dist = d;
   const b = mode === 'rush' ? Math.ceil(timeLeft * 10) : Math.round(battery);
   if (b !== hud.bat) {
@@ -1725,7 +1759,8 @@ function step(dt) {
   if (state === 'play') {
     const diff = clamp(dist / 4000, 0, 1);
     const lap = Math.floor(dist / (DLEN * 4));
-    let ts = mode === 'free' ? lerp(30, 42, diff) : Math.min(72, lerp(38, 64, diff) + lap * 4);
+    // speed keeps climbing with time on the board (about +19 every minute)
+    let ts = mode === 'free' ? lerp(30, 42, diff) : Math.min(125, 38 + runT * (mode === 'rush' ? 0.42 : 0.32));
     if (fever > 0) ts *= 1.22;
     if (slowT > 0) ts *= 0.55;
     speed = damp(speed, ts, slowT > 0 ? 6 : 1.6, dt);
@@ -1741,6 +1776,7 @@ function step(dt) {
     if (flipChainT > 0) { flipChainT -= dt; if (flipChainT <= 0) flipChain = 0; }
     if (fever > 0) { fever -= dt; feverG = (fever / 7) * 100; if (fever <= 0) { fever = 0; feverG = 0; pop('イナズマ終了', 't', innerWidth / 2, innerHeight * 0.4); } }
     if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
+    checkJam();
     if (dist >= nextRow) spawnRow();
     if (!order && dist >= nextOrder) spawnOrder();
     if (order && !order.thrown && order.target.z > -0.5) missOrder();
@@ -1775,6 +1811,11 @@ function step(dt) {
   updateMarkers();
   Snd.tick(speed, state);
 }
+// split each frame so nothing is skipped over at high speed (≤0.6 m per step)
+function tick(dt) {
+  const n = Math.max(1, Math.ceil(dt / 0.017), Math.ceil((dt * speed) / 0.6));
+  for (let i = 0; i < n; i++) step(dt / n);
+}
 function render() {
   if (quality === 'high') composer.render();
   else renderer.render(scene, camera);
@@ -1784,9 +1825,7 @@ function frame(now) {
   const raw = (now - last) / 1000;
   last = now;
   if (state === 'paused' || window.__izManual) { render(); return; }
-  const dt = Math.min(0.05, raw);
-  const n = Math.max(1, Math.ceil(dt / 0.017));
-  for (let i = 0; i < n; i++) step(dt / n);
+  tick(Math.min(0.05, raw));
   render();
   // adaptive quality: drop bloom if the device struggles
   if (state === 'play' && quality === 'high') {
@@ -1814,7 +1853,7 @@ function startRun() {
   Snd.init();
   clearEnts();
   Object.assign(P, { ride: null, x: 0, vx: 0, y: 0, vy: 0, lane: 1, sw: 9, buf: 0, ground: true, flip: -1, flips: 0, inv: 0, land: 0 });
-  runT = 0; flipChain = 0; resetPowers(); dist = 0; battery = 100; fever = 0; feverG = 0; score = 0; combo = 0; comboT = 0; maxCombo = 0; slowT = 0; distIdx = -1;
+  runT = 0; jam = 0; flipChain = 0; resetPowers(); dist = 0; battery = 100; fever = 0; feverG = 0; score = 0; combo = 0; comboT = 0; maxCombo = 0; slowT = 0; distIdx = -1;
   stats = { deliv: 0, perfect: 0, miss: 0, near: 0, flips: 0, bolts: 0, crash: 0, smash: 0, overs: 0, ramps: 0, zap: 0, rides: 0, fevers: 0, powers: 0 };
   nextRow = 40; nextOrder = mode === 'rush' ? 60 : 140; order = null; thunderT = mode === 'storm' ? 2 : 6; timeLeft = 60;
   store.set('iz_mode', mode);
@@ -2031,6 +2070,7 @@ const Snd = {
   shieldBreak() { this.n(0.4, 0.5, 'highpass', 3000, 600); this.o('triangle', 1200, 0.3, 0.15, 300); },
   mission() { [76, 81, 85, 88].forEach((m, i) => this.o('triangle', mtof(m), 0.18, 0.13, 0, i * 0.07)); },
   buy() { [84, 88, 91, 96].forEach((m, i) => this.o('square', mtof(m), 0.1, 0.09, 0, i * 0.05)); },
+  jam() { [0, 0.18, 0.36].forEach((d) => this.o('square', 440, 0.14, 0.14, 330, d)); this.n(0.5, 0.3, 'bandpass', 600, 300, 0.1); },
   zap() { this.n(0.5, 0.8, 'highpass', 6000, 800); this.o('sawtooth', 1800, 0.3, 0.2, 80); this.n(1.4, 0.7, 'lowpass', 1200, 60, 0.1); },
   thunder() { this.n(2.4, 0.9, 'lowpass', 900, 60); this.n(1.2, 0.4, 'lowpass', 3000, 200); },
   district() { [67, 72, 76, 79].forEach((m, i) => this.o('triangle', mtof(m), 0.3, 0.1, 0, i * 0.08)); },
@@ -2119,7 +2159,7 @@ async function boot() {
   requestAnimationFrame(frame);
   window.claude?.hot?.snapshot?.(() => ({ bests }));
 }
-window.__iz = { spawnPower, givePower, get PW() { return PW; }, get stats() { return stats; }, get fever() { return fever; }, get speed() { return speed; }, get score() { return score; }, get timeLeft() { return timeLeft; }, get combo() { return combo; }, get maxCombo() { return maxCombo; }, get feverG() { return feverG; },
+window.__iz = { tick, set score(v) { score = v; }, get jam() { return jam; }, spawnPower, givePower, get PW() { return PW; }, get stats() { return stats; }, get fever() { return fever; }, get speed() { return speed; }, get score() { return score; }, get timeLeft() { return timeLeft; }, get combo() { return combo; }, get maxCombo() { return maxCombo; }, get feverG() { return feverG; },
   quick(m) { mode = m; startRun(); state = 'play'; speed = 36; distIdx = 0; $('count').innerHTML = ''; },
   final() { return Math.floor(score + (mode === 'rush' ? 0 : dist * 2)); }, get state() { return state; }, step, render, startRun, jump, throwPkg, keys, P, get dist() { return dist; }, set dist(v) { dist = v; }, get battery() { return battery; }, set battery(v) { battery = v; }, startFever, spawnOrder, ents, get order() { return order; }, gameOver };
 boot();
